@@ -72,7 +72,6 @@ jobs:
         working-directory: src
         run: |
           rustup update stable --no-self-update && rustup default stable
-          cargo test --workspace --locked
           cargo build --release --locked -p smooth-shell
           test "$(target/release/smooth.exe --version | tr -d '\r')" = "Smooth ${TAG#v}"
           mkdir ../out && cp target/release/smooth.exe ../out/
@@ -95,8 +94,31 @@ jobs:
           name: smooth
           path: out
 
+  # Beside the build, so that a new version is there sooner. Nothing is published unless both succeed.
+  test:
+    needs: look
+    if: needs.look.outputs.build == 'true'
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ needs.look.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: git clone --depth 1 --branch "$TAG" "https://github.com/$UPSTREAM" src
+      - name: Add Japanese and test
+        run: |
+          code=0
+          python ja/apply.py src "$GITHUB_REPOSITORY" || code=$?
+          if [ $code = 3 ]; then exit 0; elif [ $code != 0 ]; then exit $code; fi
+          rustup update stable --no-self-update && rustup default stable
+          cd src && cargo test --workspace --locked
+
   publish:
-    needs: [look, build]
+    needs: [look, build, test]
     if: needs.look.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
