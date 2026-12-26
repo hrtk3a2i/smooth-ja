@@ -58,7 +58,7 @@ jobs:
     env:
       TAG: ${{ needs.look.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: git clone --depth 1 --branch "$TAG" "https://github.com/$UPSTREAM" src
@@ -89,7 +89,7 @@ jobs:
           sum=$(gh api "repos/$UPSTREAM/releases/tags/$TAG" --jq '.assets[] | select(.name == "smooth.exe") | .digest')
           test "$sum" = "sha256:$(sha256sum out/smooth.exe | cut -d' ' -f1)"
           (cd src && git archive --format=zip -o ../out/source.zip HEAD)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: smooth
           path: out
@@ -105,7 +105,7 @@ jobs:
     env:
       TAG: ${{ needs.look.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: git clone --depth 1 --branch "$TAG" "https://github.com/$UPSTREAM" src
@@ -128,7 +128,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TAG: ${{ needs.look.outputs.tag }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: smooth
       - run: |
@@ -136,5 +136,5 @@ jobs:
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" smooth.exe source.zip --clobber
           else
-            gh release create "$TAG" smooth.exe source.zip --target "$GITHUB_SHA" --title "Smooth ${TAG#v} 日本語版" --notes-file notes.md
+            gh release create "$TAG" smooth.exe source.zip --target "$GITHUB_REF_NAME" --title "Smooth ${TAG#v} 日本語版" --notes-file notes.md
           fi
