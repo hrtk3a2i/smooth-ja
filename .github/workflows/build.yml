@@ -52,6 +52,8 @@ jobs:
     needs: look
     if: needs.look.outputs.build == 'true'
     runs-on: windows-latest
+    outputs:
+      official: ${{ steps.apply.outputs.official }}
     defaults:
       run:
         shell: bash
@@ -127,14 +129,21 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ needs.look.outputs.tag }}
+      OFFICIAL: ${{ needs.build.outputs.official }}
     steps:
       - uses: actions/download-artifact@v8
         with:
           name: smooth
       - run: |
-          { echo "## 日本語版"; echo; echo "公式の Smooth ${TAG#v} に日本語を加えた非公式版です。以下は公式の変更点（英語）です。"; echo; gh api "repos/$UPSTREAM/releases/tags/$TAG" --jq .body; } > notes.md
+          title="Smooth ${TAG#v} 日本語版"
+          about="公式の Smooth ${TAG#v} に日本語を加えた非公式版です。"
+          if [ "$OFFICIAL" = true ]; then
+            title="Smooth ${TAG#v}（公式版）"
+            about="公式の Smooth が日本語に対応したため、公式の smooth.exe をそのまま配布しています。このバージョンからは、更新を公式から直接取得します。"
+          fi
+          { echo "## 日本語版"; echo; echo "${about}以下は公式の変更点（英語）です。"; echo; gh api "repos/$UPSTREAM/releases/tags/$TAG" --jq .body; } > notes.md
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" smooth.exe source.zip --clobber
           else
-            gh release create "$TAG" smooth.exe source.zip --target "$GITHUB_REF_NAME" --title "Smooth ${TAG#v} 日本語版" --notes-file notes.md
+            gh release create "$TAG" smooth.exe source.zip --target "$GITHUB_REF_NAME" --title "$title" --notes-file notes.md
           fi

@@ -33,9 +33,9 @@ def begin(file, name, line, needed=False):
     edit(file, rf"^((?:pub )?fn {name}\([^\n]*\{{\n)", lambda m: m[1] + "    " + line + "\n", needed)
 
 
-config = (crates / "core/src/config.rs").read_text(encoding="utf-8")
-lang = re.search(r"choice!\(Lang \{([^}]*)\}", config)
-if lang and re.search(r"\bJa\b", lang[1]):
+# Since 0.6.0 the languages are a list in i18n.rs, and Japanese is one of them.
+i18n = (crates / "core/src/i18n.rs").read_text(encoding="utf-8")
+if re.search(r'^languages!\([^)]*"ja"', i18n, re.M):
     sys.exit(3)
 
 core = crates / "core"
