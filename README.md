@@ -2,7 +2,7 @@
 
 [Smooth](https://github.com/fursonek/smooth)（Windows 11 用シェル）に日本語表示を加えてビルドしたものです。公式プロジェクトや Microsoft とは関係ありません。
 
-**0.6.0 から公式の Smooth が日本語に対応しました。** これ以降は公式の `smooth.exe` をそのまま配布し、適用後の更新は公式から直接取得されます。新しく使う場合は[公式版](https://github.com/fursonek/smooth/releases)をどうぞ。
+**0.6.0 から公式の Smooth が日本語に対応しました。** このリポジトリの 0.6.0 は公式の `smooth.exe` と同じもので、適用後の更新は公式から直接取得されます。自動更新は終了しました。新しく使う場合は[公式版](https://github.com/fursonek/smooth/releases)をどうぞ。
 
 ## 仕組み（0.5.0 まで）
 
